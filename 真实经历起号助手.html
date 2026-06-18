@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>真实经历起号助手</title>
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --ink: #25231f;
+      --muted: #6c675f;
+      --line: #d9d2c4;
+      --panel: #fffdf8;
+      --green: #2f6f5e;
+      --green-soft: #e4f0eb;
+      --clay: #a85236;
+      --clay-soft: #f4e6df;
+      --blue: #345e8a;
+      --blue-soft: #e5edf6;
+      --gold: #8d6b20;
+      --gold-soft: #f3ead0;
+      --shadow: 0 16px 40px rgba(45, 39, 28, 0.08);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    button, textarea, input {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+    }
+
+    .input-pane {
+      border-right: 1px solid var(--line);
+      background: #fbfaf5;
+      padding: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .result-pane {
+      padding: 24px;
+      overflow: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 12px;
+      outline: none;
+      resize: vertical;
+      min-height: 44px;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(47, 111, 94, 0.13);
+    }
+
+    .small-textarea {
+      min-height: 72px;
+    }
+
+    .large-textarea {
+      min-height: 160px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: var(--panel);
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip input {
+      accent-color: var(--green);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      background: var(--green);
+      font-weight: 700;
+    }
+
+    .btn.secondary {
+      background: #4b4740;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 76px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .metric strong {
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .empty {
+      min-height: calc(100vh - 48px);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 248, 0.55);
+      padding: 28px;
+    }
+
+    .empty strong {
+      color: var(--ink);
+      display: block;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .idea {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 640px;
+    }
+
+    .idea-head {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, var(--green-soft), #fffdf8);
+    }
+
+    .idea:nth-child(2) .idea-head {
+      background: linear-gradient(90deg, var(--blue-soft), #fffdf8);
+    }
+
+    .idea:nth-child(3) .idea-head {
+      background: linear-gradient(90deg, var(--clay-soft), #fffdf8);
+    }
+
+    .idea:nth-child(4) .idea-head {
+      background: linear-gradient(90deg, var(--gold-soft), #fffdf8);
+    }
+
+    .idea-title {
+      margin: 6px 0 0;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid rgba(47, 111, 94, 0.28);
+      background: rgba(255, 253, 248, 0.78);
+      padding: 4px 8px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .idea-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .script {
+      min-height: 380px;
+      flex: 1;
+      white-space: pre-wrap;
+    }
+
+    .checks {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .checks div {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 6px;
+    }
+
+    .idea-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .saved-item {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .saved-item strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .saved-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #25231f;
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 160ms ease;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .input-pane {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .summary, .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="input-pane">
+      <div class="topbar">
+        <div>
+          <h1>真实经历起号助手</h1>
+          <div class="sub">输入经历，生成 5 个可测试角度和 5 条自然口播。</div>
+        </div>
+      </div>
+
+      <div class="section" style="border-top:0; padding-top:0;">
+        <label for="material">今日素材</label>
+        <textarea id="material" class="large-textarea">昨天我跟爷爷奶奶开着三轮车，我坐在后边，路上迎着风，超级大声地唱了《野心家》。这段时间在村里，我每天10点之前睡觉，6点30之前起床，一天三餐正常，感觉浑身充满了劲，面色变好了，皮肤也在自愈，自己想做事了，想变好了。</textarea>
+      </div>
+
+      <div class="section">
+        <label for="feeling">当时感受</label>
+        <textarea id="feeling" class="small-textarea">感觉自己疯感很强，不是失控，是突然觉得自己好像有劲了。</textarea>
+      </div>
+
+      <div class="section">
+        <label for="sentence">突然冒出来的一句话</label>
+        <input id="sentence" type="text" value="低谷期不是先想通，是身体先被生活养回来。" />
+      </div>
+
+      <div class="section">
+        <label for="audience">想帮谁</label>
+        <input id="audience" type="text" value="失业后在低谷里、生活失序、想重新开始但没有力气的普通人" />
+      </div>
+
+      <div class="section">
+        <label>关联方向</label>
+        <div class="chips" id="directions"></div>
+      </div>
+
+      <div class="section">
+        <label>对标风格</label>
+        <div class="chips" id="benchmarks"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="generateBtn" type="button">生成</button>
+        <button class="btn secondary" id="saveBtn" type="button">保存</button>
+        <button class="btn ghost" id="exportBtn" type="button">导出 Markdown</button>
+        <button class="btn ghost" id="clearBtn" type="button">清空结果</button>
+      </div>
+
+      <div class="section">
+        <label>历史</label>
+        <div class="saved-list" id="savedList"></div>
+      </div>
+    </aside>
+
+    <section class="result-pane">
+      <div id="emptyState" class="empty">
+        <div>
+          <strong>先生成一组测试选题</strong>
+          <div>结果会包含母题、切入角度、标题、封面文案、口播稿和校验。</div>
+        </div>
+      </div>
+
+      <div id="results" hidden>
+        <div class="summary">
+          <div class="metric">
+            <span>母题</span>
+            <strong id="motherTopic">-</strong>
+          </div>
+          <div class="metric">
+            <span>核心痛点</span>
+            <strong id="corePain">-</strong>
+          </div>
+          <div class="metric">
+            <span>主要场景</span>
+            <strong id="mainScene">-</strong>
+          </div>
+          <div class="metric">
+            <span>建议先测</span>
+            <strong id="firstTest">-</strong>
+          </div>
+        </div>
+
+        <div class="grid" id="ideaGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const directionOptions = [
+      "失业", "烂脸", "村里", "表达", "自媒体", "AI", "低谷", "关系", "家庭", "身体恢复"
+    ];
+
+    const benchmarkOptions = [
+      "徐大金：痛点锋利",
+      "汐汐：生活失序",
+      "青壤：痛苦命名",
+      "慢慢涞：真诚重建",
+      "姜胡说：真实经历起号"
+    ];
+
+    const motherTopics = [
+      {
+        name: "失业后重新开始",
+        keywords: ["失业", "工资", "上班", "工作", "身份", "重新开始", "没收入", "在家"],
+        pain: "没有稳定结果之前，很难解释自己到底在做什么"
+      },
+      {
+        name: "低谷期身体和生活恢复",
+        keywords: ["村里", "睡觉", "起床", "吃饭", "皮肤", "烂脸", "三轮车", "爷爷奶奶", "放松", "身体", "自愈", "劲"],
+        pain: "不是不想努力，是身体和生活先乱掉了"
+      },
+      {
+        name: "普通人做账号没人关注",
+        keywords: ["账号", "视频", "自媒体", "脚本", "口播", "没人看", "流量", "选题"],
+        pain: "真实经历没有被拆成别人能接住的问题"
+      },
+      {
+        name: "表达能力差的人怎么开始",
+        keywords: ["表达", "说不出来", "口播", "开口", "镜头", "怕评价", "电脑"],
+        pain: "脑子里有东西，但不知道怎么自然说出来"
+      },
+      {
+        name: "不配得感和自我否定",
+        keywords: ["不配", "否定", "复盘", "定罪", "焦虑", "怀疑", "心虚", "判断"],
+        pain: "太久没有正反馈，就会开始怀疑自己"
+      },
+      {
+        name: "关系、社交和不再讨好",
+        keywords: ["朋友", "关系", "社交", "解释", "讨好", "熟人", "评价", "问"],
+        pain: "不想再解释自己，但又怕被别人误解"
+      }
+    ];
+
+    const angleTemplates = [
+      {
+        angle: "痛点角度",
+        cover: "不是你废了，是你太久没被生活接住",
+        title: (ctx) => `${ctx.topicShort}，最先坏掉的可能不是斗志`,
+        script: (ctx) => `我以前一直以为，人在低谷里的问题是想得不够明白，或者不够努力。但最近我有点意识到，很多时候不是这样的。${ctx.scene}这件事让我很明显地感觉到，我不是突然变好了，而是身体先慢慢松下来了。\n\n${ctx.material}\n\n我当时的感受其实挺复杂的。${ctx.feeling}以前我总觉得自己要先找到方向，先证明自己有用，先把状态调整好，才配重新开始。但这段时间我发现，顺序可能不是这样的。有时候是你先睡好了，吃好了，不再一直紧绷着，人心里才会慢慢长出一点想做事的劲。\n\n很多在低谷里的人也是这样。外面看起来像是没行动、没目标、没出息，但真实情况可能是，他已经很久没有被正常的生活托住了。人长期没有反馈，身体又一直处在紧张里，就很容易把自己误会成懒，误会成废，误会成没有希望。\n\n所以我现在给自己的要求没有那么大。我不逼自己一下子想清楚人生，也不逼自己马上做出结果。我先看今天能不能把饭吃好，能不能把觉睡好，能不能把一个真实感受说清楚一点。只要这件小事让我比昨天往前一点，它就算数。\n\n如果你现在也在一个什么都提不起劲的阶段，先别急着骂自己。你可以先把目标放小一点，让身体和生活先回到一个没那么乱的状态里。普通人重新开始，很多时候不是突然变强，而是先慢慢相信，自己还可以被养回来。`
+      },
+      {
+        angle: "场景角度",
+        cover: "那个瞬间，我好像又有劲了",
+        title: (ctx) => `${ctx.sceneTitle}，我突然觉得自己回来了`,
+        script: (ctx) => `${ctx.scene}。\n\n这其实不是什么大事，但我当时的感受很强。${ctx.feeling}我甚至觉得有点不好意思，因为这种快乐来得很突然，也很具体。不是那种我终于想通了人生的大彻大悟，就是一个很普通的瞬间，风吹过来，人坐在那里，身体突然没有那么沉了。\n\n这段时间我在村里，状态比之前松很多。${ctx.material}\n\n以前我总把“变好”想得很宏大，好像必须先找到新工作，必须把账号做出结果，必须让别人看见我重新站起来了，我才算真的在变好。但现在我有点不这么想了。因为在结果出现之前，人其实先会有一些很小的变化。比如脸色没那么灰了，比如开始愿意出门了，比如突然想唱歌了，比如心里冒出一点想做事的念头。\n\n这些变化很小，小到别人可能根本不会当回事，但对一个低谷里的人来说，它很重要。因为它说明你不是完全麻木了，你还有感觉，也还有往前走的力气。\n\n所以我现在想把这种瞬间记下来。它不是成功，也不是逆袭，但它对我来说是一个信号。它在提醒我，我可能真的在慢慢回来。\n\n如果你也有过那种很小的、突然觉得自己还活着的瞬间，可以认真一点对待它。低谷期有时候不是靠一个大道理救你，而是靠这种很具体的小瞬间，把你一点点接回生活里。`
+      },
+      {
+        angle: "误区角度",
+        cover: "低谷期别先逼自己逆袭",
+        title: () => "我以前搞错了，以为人要先想通才能变好",
+        script: (ctx) => `我以前有个误区，就是总觉得自己必须先想通，先找到方向，先把心态调好，然后才可以重新开始。可这段时间我发现，对低谷里的人来说，这个顺序有时候太难了。\n\n${ctx.material}\n\n如果不是这段时间在村里，我可能还会一直以为自己是意志力不够。可是当我真的睡得早一点，吃得正常一点，跟爷爷奶奶待在一起，坐在三轮车后面吹风，我才发现，很多想不通的问题，不是靠硬想能解决的。身体太累的时候，脑子也不会给你什么好答案。\n\n这也是很多普通人容易误会自己的地方。我们总以为自己卡住，是因为不够清醒、不够自律、不够努力。但有时候你只是太久没有休息好，太久没有正常吃饭，太久没有被一个安全的环境放松过。你在那种状态下逼自己做重大决定，其实很容易越想越乱。\n\n所以我现在不太想用“我要赶紧逆袭”来推着自己走。这个说法听起来很励志，但对我现在来说有点重。我更愿意先做一些很基础的事情，把身体养回来，把作息养回来，把一点点想做事的感觉养回来。\n\n等人真的有劲了，很多事情会自然一点。你会想写一段话，想拍一条视频，想把以前说不清的东西整理出来。那个时候的开始，可能比硬逼出来的开始更稳。\n\n如果你也在低谷里，先别急着要求自己马上变成很厉害的人。你可以先问问自己，最近有没有睡好，有没有吃好，有没有一个地方能让你不用一直绷着。人不是机器，有时候你不是需要被鞭策，你是需要先被养回来。`
+      },
+      {
+        angle: "方法角度",
+        cover: "先做一件能让你回来的小事",
+        title: () => "状态很乱的时候，我现在只做一件小事",
+        script: (ctx) => `状态很乱的时候，我现在不太敢给自己定特别大的目标。因为我发现目标一大，我很容易又开始怀疑自己，最后什么都没做，反而更难受。\n\n所以这段时间我给自己的方法很小，就是先找一件能让我回到生活里的事。比如早点睡，正常吃饭，出门吹吹风，或者把今天一个真实的感受写下来。\n\n${ctx.material}\n\n这件事给我的提醒很明显。人有时候不是靠一句鸡血突然站起来的，而是靠一些很小的反馈，慢慢确认自己还在动。你今天能按时起床，能吃一顿正常饭，能把一个想法说清楚一点，这些都不是没用。它们是在帮你重新建立一种感觉：我做一点点事，生活是会有回应的。\n\n很多低谷里的人最缺的其实就是这个反馈。不是不知道应该努力，而是太久没有看到任何结果，所以开始不相信自己的行动有意义。越不相信，越不敢动；越不敢动，就越没有反馈。\n\n所以我现在会把问题缩小。不要问自己能不能马上翻身，也不要问自己什么时候才能彻底好起来。我只问自己，今天能不能做一件具体的小事，让我比昨天稍微稳定一点。\n\n如果你现在也很乱，可以先不用计划太远。先选一件小到不会吓到自己的事，做完它，然后记下来。不是为了感动谁，也不是为了证明你多自律，只是为了让自己重新看见，原来我还可以往前动一点。`
+      },
+      {
+        angle: "案例角度",
+        cover: "这不是退路，是恢复",
+        title: (ctx) => `${ctx.placeTitle}不是退路，是我重新长力气的地方`,
+        script: (ctx) => `以前我会觉得，回到一个很熟悉、很慢的地方，好像有点像退回去了。尤其是在自己还没有工作结果、账号结果、收入结果的时候，人会很容易把这种停下来理解成失败。\n\n但这段时间我在${ctx.place}，感觉不太一样。\n\n${ctx.material}\n\n我跟爷爷奶奶出去，坐在三轮车后面，路上迎着风唱歌。那一刻我没有觉得自己很厉害，也没有觉得人生一下子有答案了。我只是很清楚地感觉到，自己身体里有一点劲回来了。这个感觉对我来说，比很多大道理都真实。\n\n后来我想，可能低谷里的人真的需要一个地方，让自己先不用硬撑。你不用一直解释你为什么还没结果，也不用一直证明你没有荒废。你就先把饭吃好，把觉睡好，让脸色一点点回来，让皮肤一点点自愈，让心里重新有一点想做事的念头。\n\n这些东西听起来很普通，可是人在很乱的时候，能恢复普通生活本身就不容易。\n\n所以我现在不想把这段时间叫停滞。我更愿意把它叫恢复。因为我确实在慢慢有变化，虽然变化不是那种立刻能拿给别人看的成绩，但我自己知道，我没有继续往下掉。\n\n如果你现在也需要回到一个地方慢慢缓一缓，不要太快否定自己。不是所有停下来都是失败。有些停下来，是为了让你重新长出往前走的力气。`
+      }
+    ];
+
+    let currentResult = null;
+
+    function initChips() {
+      const directions = document.getElementById("directions");
+      const benchmarks = document.getElementById("benchmarks");
+      directions.innerHTML = directionOptions.map((name, index) => `
+        <label class="chip"><input type="checkbox" value="${name}" ${index < 4 ? "checked" : ""}>${name}</label>
+      `).join("");
+      benchmarks.innerHTML = benchmarkOptions.map((name, index) => `
+        <label class="chip"><input type="checkbox" value="${name}" ${index < 4 ? "checked" : ""}>${name}</label>
+      `).join("");
+    }
+
+    function getChecked(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map(input => input.value);
+    }
+
+    function normalizeText(text) {
+      return (text || "").replace(/\s+/g, " ").trim();
+    }
+
+    function chooseMotherTopic(text, selectedDirections) {
+      const haystack = `${text} ${selectedDirections.join(" ")}`;
+      const scored = motherTopics.map(topic => {
+        const score = topic.keywords.reduce((sum, keyword) => sum + (haystack.includes(keyword) ? 1 : 0), 0);
+        return { ...topic, score };
+      }).sort((a, b) => b.score - a.score);
+      return scored[0].score > 0 ? scored[0] : motherTopics[0];
+    }
+
+    function pickScene(material) {
+      const text = normalizeText(material);
+      const chunks = text.split(/[。！？!?]/).map(item => item.trim()).filter(Boolean);
+      const scene = chunks.find(item => item.includes("村") || item.includes("三轮车") || item.includes("爷爷") || item.includes("电脑") || item.includes("问")) || chunks[0] || "我最近经历了一件很小但很有感觉的事";
+      return scene;
+    }
+
+    function contextFromInput() {
+      const material = normalizeText(document.getElementById("material").value);
+      const feeling = normalizeText(document.getElementById("feeling").value);
+      const sentence = normalizeText(document.getElementById("sentence").value);
+      const audience = normalizeText(document.getElementById("audience").value);
+      const directions = getChecked("directions");
+      const benchmarks = getChecked("benchmarks");
+      const topic = chooseMotherTopic(`${material} ${feeling} ${sentence} ${audience}`, directions);
+      const scene = pickScene(material);
+      const place = material.includes("村") ? "村里" : "这个具体的生活场景";
+
+      return {
+        material,
+        feeling,
+        sentence,
+        audience,
+        directions,
+        benchmarks,
+        topic: topic.name,
+        corePain: topic.pain,
+        topicShort: topic.name.replace("后重新开始", "").replace("期身体和生活恢复", ""),
+        scene,
+        sceneTitle: scene.length > 18 ? scene.slice(0, 18) : scene,
+        place,
+        placeTitle: place
+      };
+    }
+
+    function generate() {
+      const ctx = contextFromInput();
+      const ideas = angleTemplates.map(template => ({
+        angle: template.angle,
+        title: template.title(ctx),
+        cover: template.cover,
+        script: template.script(ctx),
+        checks: [
+          "五段式：痛点、真实案例、共情、小方法、收回来",
+          "风格：避免短句堆砌，保留真实口语",
+          "账号定位：低谷普通人重新表达和恢复",
+          "可测试：标题有具体痛点，评论区能接话"
+        ]
+      }));
+
+      currentResult = {
+        createdAt: new Date().toLocaleString("zh-CN", { hour12: false }),
+        ctx,
+        ideas
+      };
+
+      renderResults(currentResult);
+    }
+
+    function renderResults(result) {
+      document.getElementById("emptyState").hidden = true;
+      document.getElementById("results").hidden = false;
+      document.getElementById("motherTopic").textContent = result.ctx.topic;
+      document.getElementById("corePain").textContent = result.ctx.corePain;
+      document.getElementById("mainScene").textContent = result.ctx.scene;
+      document.getElementById("firstTest").textContent = result.ideas[0].title;
+
+      document.getElementById("ideaGrid").innerHTML = result.ideas.map((idea, index) => `
+        <article class="idea">
+          <div class="idea-head">
+            <span class="badge">${idea.angle}</span>
+            <h2 class="idea-title">${idea.title}</h2>
+            <div class="tagline">封面：${idea.cover}</div>
+          </div>
+          <div class="idea-body">
+            <label for="script-${index}">口播稿</label>
+            <textarea class="script" id="script-${index}">${idea.script}</textarea>
+            <div class="checks">
+              ${idea.checks.map(check => `<div><span>✓</span><span>${check}</span></div>`).join("")}
+            </div>
+            <div class="idea-actions">
+              <button class="btn ghost" type="button" data-copy="${index}">复制脚本</button>
+              <button class="btn ghost" type="button" data-copy-all="${index}">复制整条</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function resultToMarkdown(result) {
+      if (!result) return "";
+      const lines = [
+        `# 真实经历起号助手导出`,
+        ``,
+        `生成时间：${result.createdAt}`,
+        ``,
+        `母题：${result.ctx.topic}`,
+        `核心痛点：${result.ctx.corePain}`,
+        `主要场景：${result.ctx.scene}`,
+        `想帮的人：${result.ctx.audience}`,
+        ``,
+        `## 原始素材`,
+        ``,
+        result.ctx.material,
+        ``,
+        `## 5 条选题与脚本`
+      ];
+
+      result.ideas.forEach((idea, index) => {
+        const scriptEl = document.getElementById(`script-${index}`);
+        const script = scriptEl ? scriptEl.value : idea.script;
+        lines.push(
+          ``,
+          `### ${index + 1}. ${idea.title}`,
+          ``,
+          `角度：${idea.angle}`,
+          `封面：${idea.cover}`,
+          ``,
+          script
+        );
+      });
+
+      return lines.join("\n");
+    }
+
+    function saveCurrent() {
+      if (!currentResult) {
+        showToast("先生成一组内容");
+        return;
+      }
+      const records = JSON.parse(localStorage.getItem("storyScriptRecords") || "[]");
+      const record = {
+        id: Date.now(),
+        title: currentResult.ideas[0].title,
+        topic: currentResult.ctx.topic,
+        createdAt: currentResult.createdAt,
+        markdown: resultToMarkdown(currentResult)
+      };
+      records.unshift(record);
+      localStorage.setItem("storyScriptRecords", JSON.stringify(records.slice(0, 20)));
+      renderSavedList();
+      showToast("已保存");
+    }
+
+    function renderSavedList() {
+      const records = JSON.parse(localStorage.getItem("storyScriptRecords") || "[]");
+      const list = document.getElementById("savedList");
+      if (!records.length) {
+        list.innerHTML = `<div class="sub">暂无保存内容</div>`;
+        return;
+      }
+      list.innerHTML = records.map(record => `
+        <div class="saved-item" data-record="${record.id}">
+          <strong>${record.title}</strong>
+          <span>${record.topic}｜${record.createdAt}</span>
+        </div>
+      `).join("");
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1400);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("已复制");
+      } catch {
+        showToast("复制失败，请手动选择");
+      }
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", generate);
+    document.getElementById("saveBtn").addEventListener("click", saveCurrent);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      currentResult = null;
+      document.getElementById("emptyState").hidden = false;
+      document.getElementById("results").hidden = true;
+      document.getElementById("ideaGrid").innerHTML = "";
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (!currentResult) {
+        showToast("先生成一组内容");
+        return;
+      }
+      copyText(resultToMarkdown(currentResult));
+    });
+    document.getElementById("ideaGrid").addEventListener("click", (event) => {
+      const copyIndex = event.target.getAttribute("data-copy");
+      const copyAllIndex = event.target.getAttribute("data-copy-all");
+      if (copyIndex !== null) {
+        const el = document.getElementById(`script-${copyIndex}`);
+        copyText(el.value);
+      }
+      if (copyAllIndex !== null && currentResult) {
+        const idea = currentResult.ideas[Number(copyAllIndex)];
+        const script = document.getElementById(`script-${copyAllIndex}`).value;
+        copyText(`标题：${idea.title}\n封面：${idea.cover}\n角度：${idea.angle}\n\n${script}`);
+      }
+    });
+    document.getElementById("savedList").addEventListener("click", (event) => {
+      const item = event.target.closest("[data-record]");
+      if (!item) return;
+      const id = Number(item.getAttribute("data-record"));
+      const records = JSON.parse(localStorage.getItem("storyScriptRecords") || "[]");
+      const record = records.find(entry => entry.id === id);
+      if (record) copyText(record.markdown);
+    });
+
+    initChips();
+    renderSavedList();
+  </script>
+</body>
+</html>
