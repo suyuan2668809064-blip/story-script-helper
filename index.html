@@ -392,22 +392,22 @@
 
       <div class="section" style="border-top:0; padding-top:0;">
         <label for="material">今日素材</label>
-        <textarea id="material" class="large-textarea">昨天我跟爷爷奶奶开着三轮车，我坐在后边，路上迎着风，超级大声地唱了《野心家》。这段时间在村里，我每天10点之前睡觉，6点30之前起床，一天三餐正常，感觉浑身充满了劲，面色变好了，皮肤也在自愈，自己想做事了，想变好了。</textarea>
+        <textarea id="material" class="large-textarea" placeholder="示例：昨天我跟爷爷奶奶开着三轮车，我坐在后边，路上迎着风，超级大声地唱了《野心家》。这段时间在村里，我每天10点之前睡觉，6点30之前起床，一天三餐正常，感觉浑身充满了劲，面色变好了，皮肤也在自愈，自己想做事了，想变好了。"></textarea>
       </div>
 
       <div class="section">
         <label for="feeling">当时感受</label>
-        <textarea id="feeling" class="small-textarea">感觉自己疯感很强，不是失控，是突然觉得自己好像有劲了。</textarea>
+        <textarea id="feeling" class="small-textarea" placeholder="示例：感觉自己疯感很强，不是失控，是突然觉得自己好像有劲了。"></textarea>
       </div>
 
       <div class="section">
         <label for="sentence">突然冒出来的一句话</label>
-        <input id="sentence" type="text" value="低谷期不是先想通，是身体先被生活养回来。" />
+        <input id="sentence" type="text" placeholder="示例：低谷期不是先想通，是身体先被生活养回来。" />
       </div>
 
       <div class="section">
         <label for="audience">想帮谁</label>
-        <input id="audience" type="text" value="失业后在低谷里、生活失序、想重新开始但没有力气的普通人" />
+        <input id="audience" type="text" placeholder="示例：失业后在低谷里、生活失序、想重新开始但没有力气的普通人" />
       </div>
 
       <div class="section">
@@ -470,7 +470,7 @@
 
   <script>
     const directionOptions = [
-      "失业", "烂脸", "村里", "表达", "自媒体", "AI", "低谷", "关系", "家庭", "身体恢复"
+      "失业", "村里", "表达", "自媒体", "AI", "低谷", "关系", "家庭", "身体恢复"
     ];
 
     const benchmarkOptions = [
@@ -614,6 +614,11 @@
 
     function generate() {
       const ctx = contextFromInput();
+      if (!ctx.material) {
+        showToast("先输入一段真实经历");
+        document.getElementById("material").focus();
+        return;
+      }
       const ideas = angleTemplates.map(template => ({
         angle: template.angle,
         title: template.title(ctx),
